@@ -7,6 +7,11 @@ services:
     startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      # Dang nhap chung: chi can khoa cong khai (JWKS) cua Hub Auth.
+      - key: HUB_JWKS_URL
+        value: https://psix-hub-auth.onrender.com/.well-known/jwks.json
+      - key: HUB_ISSUER
+        value: https://psix-hub-auth.onrender.com
       # One process runs the three modules (database API under /db, web at /).
       - key: SERVICE_MODE
         value: single

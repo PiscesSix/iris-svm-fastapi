@@ -21,6 +21,7 @@ export default {
               <button type="button" data-mode="register" class="${mode === "register" ? "active" : ""}" style="flex:1">Đăng ký</button>
             </div>
             ${auth ? `<div class="notice info" style="margin-bottom:14px">${icon("circle-check", 18)}Đang đăng nhập bằng <b>${esc(auth.user.username)}</b>.</div>` : ""}
+            <a class="btn" href="${hubLoginUrl()}" style="width:100%;justify-content:center;margin-bottom:14px">Đăng nhập bằng tài khoản chung (Hub)</a>
             <form id="authForm" class="stack" style="gap:14px" novalidate>
               <label class="field">Tên đăng nhập
                 <input class="input" name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\\-]+"></label>
