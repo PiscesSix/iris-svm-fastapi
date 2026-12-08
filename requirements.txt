@@ -8,7 +8,7 @@ numpy==2.5.3
 joblib==1.6.0
 # Mô-đun CSDL: băm mật khẩu, JWT, xuất Excel.
 bcrypt==5.0.0
-PyJWT==2.15.0
+PyJWT[crypto]==2.15.0
 openpyxl==3.1.5
 # PostgreSQL (Render Postgres) khi đặt DATABASE_URL; không đặt thì dùng SQLite.
 psycopg[binary]==3.3.6
