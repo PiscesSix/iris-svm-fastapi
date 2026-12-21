@@ -70,10 +70,10 @@ def regression_metrics():
 
 
 @router.post("/regression/train", tags=["Mô hình tuyến tính"])
-def regression_train(user: dict = Depends(security.current_user)):
+def regression_train(user: dict = Depends(security.require_admin)):
     """Retrain the five models (GridSearchCV + KFold 5), save them and return the new table.
 
-    Requires `Authorization: Bearer <token>` from the database API.
+    Admin only: `Authorization: Bearer <token>` of an admin account (401 not logged in, 403 not admin).
     """
     if not _train_lock.acquire(blocking=False):
         raise HTTPException(409, "Đang có một lần train khác chạy, hãy thử lại sau ít giây")

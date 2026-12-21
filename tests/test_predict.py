@@ -86,12 +86,27 @@ def test_train_requires_login(client):
     assert client.post("/regression/train").status_code == 401
 
 
-def test_train_with_token(client, user, tmp_path, monkeypatch):
+def test_train_forbidden_for_ordinary_user(client, user):
+    res = client.post("/regression/train", headers=user["headers"])
+    assert res.status_code == 403
+
+
+def test_train_with_admin_token(client, tmp_path, monkeypatch):
+    from conftest import ADMIN_PASSWORD
     # Keep the committed model files untouched.
     monkeypatch.setattr(reg, "MODELS_PATH", tmp_path / "models.pkl")
     monkeypatch.setattr(reg, "METRICS_PATH", tmp_path / "metrics.json")
-    res = client.post("/regression/train", headers=user["headers"])
+    login = client.post("/db/auth/login", json={"username": "admin", "password": ADMIN_PASSWORD})
+    assert login.status_code == 200, login.text
+    res = client.post("/regression/train", headers={"Authorization": f"Bearer {login.json()['access_token']}"})
     assert res.status_code == 200, res.text
     body = res.json()
-    assert len(body["models"]) == 5 and body["trained_by"] == user["username"]
+    assert len(body["models"]) == 5 and body["trained_by"] == "admin"
     assert (tmp_path / "models.pkl").exists()
+
+
+def test_ready_and_model_info(client):
+    assert client.get("/ready").status_code == 200
+    info = client.get("/model/info").json()
+    assert info["service"] == "da1-iris" and info["model_version"].startswith("iris-svm@")
+    assert info["trained_at"] and "regression" in info

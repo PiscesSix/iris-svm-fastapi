@@ -21,7 +21,7 @@ import joblib
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -149,6 +149,31 @@ def health():
         "regression_loaded": regression_api.state["models"] is not None,
         "service_mode": "single" if SINGLE_SERVICE else "split",
         "uptime_seconds": round(time.time() - state["loaded_at"], 1) if state.get("loaded_at") else None,
+    }
+
+
+@app.get("/ready", tags=["Hệ thống"])
+def ready():
+    """Readiness: 200 only when both the classifier and the regression models are loaded, else 503."""
+    ok = state.get("model") is not None and regression_api.state["models"] is not None
+    body = {"ready": ok, "classifier_loaded": state.get("model") is not None,
+            "regression_loaded": regression_api.state["models"] is not None}
+    return JSONResponse(status_code=200 if ok else 503, content=body)
+
+
+@app.get("/model/info", tags=["Hệ thống"])
+def model_info():
+    """Standard model card shared by DA1-DA4: version, training date and headline metrics."""
+    m = state.get("metrics") or {}
+    reg_report = regression_api.state.get("report") or {}
+    return {
+        "service": "da1-iris",
+        "model_version": f"iris-svm@{(m.get('generated_at') or 'unknown')[:10]}",
+        "trained_at": m.get("generated_at"),
+        "model": m.get("model"),
+        "metrics": m.get("performance"),
+        "data": {k: m["data"][k] for k in ("source_used", "n_samples", "train_size", "test_size") if k in m.get("data", {})},
+        "regression": {"best_model": reg_report.get("best_model"), "trained_at": reg_report.get("trained_at")},
     }
 
 
