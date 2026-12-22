@@ -110,3 +110,7 @@ def test_ready_and_model_info(client):
     info = client.get("/model/info").json()
     assert info["service"] == "da1-iris" and info["model_version"].startswith("iris-svm@")
     assert info["trained_at"] and "regression" in info
+
+
+def test_favicon_served(client):
+    assert client.get("/favicon.ico").status_code == 200 and client.get("/favicon.svg").status_code == 200
