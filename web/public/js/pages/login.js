@@ -1,6 +1,6 @@
 // Login / registration against the database API (bcrypt + JWT).
 import { dbApi } from "../api.js";
-import { getAuth, setAuth } from "../auth.js";
+import { getAuth, setAuth, hubLoginUrl } from "../auth.js";
 import { icon } from "../icons.js";
 import { esc, toast } from "../ui.js";
 
